@@ -49,22 +49,28 @@ export class LadybugVectorsNode extends Node {
       ...POSITION_ARROW_OPTIONS,
       fill: LadyBugColors.positionVectorProperty,
       visibleProperty: model.showPositionProperty,
-      tagName: "img",
+      tagName: "div",
+      ariaRole: "img",
       accessibleName: a11y.vectorArrows.positionNameStringProperty,
+      ariaLabel: a11y.vectorArrows.positionNameStringProperty,
     });
     const velocityArrow = new ArrowNode(0, 0, 0, 0, {
       ...ARROW_OPTIONS,
       fill: LadyBugColors.velocityVectorProperty,
       visibleProperty: model.showVelocityProperty,
-      tagName: "img",
+      tagName: "div",
+      ariaRole: "img",
       accessibleName: a11y.vectorArrows.velocityNameStringProperty,
+      ariaLabel: a11y.vectorArrows.velocityNameStringProperty,
     });
     const accelerationArrow = new ArrowNode(0, 0, 0, 0, {
       ...ARROW_OPTIONS,
       fill: LadyBugColors.accelerationVectorProperty,
       visibleProperty: model.showAccelerationProperty,
-      tagName: "img",
+      tagName: "div",
+      ariaRole: "img",
       accessibleName: a11y.vectorArrows.accelerationNameStringProperty,
+      ariaLabel: a11y.vectorArrows.accelerationNameStringProperty,
     });
     this.children = [velocityArrow, accelerationArrow, positionArrow];
 
