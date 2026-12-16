@@ -12,7 +12,8 @@ The code separates model state from scenery views; data flows Model → View thr
 ```
 src/
   main.ts, brand.ts, splash.ts, assert.ts, init.ts     bootstrap chain (brand first)
-  LadyBugColors.ts, LadyBugNamespace.ts                 profile colors + namespace
+  LadyBugColors.ts, LadyBugConstants.ts, LadyBugNamespace.ts
+  common/LadyBugButtonOptions.ts                       shared button options
   i18n/StringManager.ts, strings_*.json                 localization
   preferences/                                          query params + Preferences dialog
   lady-bug/
@@ -23,11 +24,11 @@ src/
       LadybugMover.ts                                   Linear / Circular / Elliptical presets
       SamplingMotionModel.ts                            smoothed v, a from position history
       LadybugStateRecord.ts                             playback snapshot
-      MotionType.ts, UpdateMode.ts, CircleSize.ts       string-union enums (CircleSize → ring radius)
-      LadyBugConstants.ts, motionMath.ts, binarySearch.ts
+      MotionType.ts, UpdateMode.ts, CircleSize.ts, TraceMode.ts
+      motionMath.ts, binarySearch.ts
     view/
       LadyBugScreenView.ts                              layout, mvt, PDOM, keyboard
-      LadybugNode.ts, LadybugVectorsNode.ts, LadybugTraceNode.ts
+      LadybugNode.ts, LadybugVectorsNode.ts, LadybugTraceNode.ts, FlowerNode.ts
       RemoteControlPanel.ts, VectorsControlPanel.ts
       PlaybackControls.ts, SeekBar.ts
       LadyBugScreenSummaryContent.ts, LadyBugKeyboardHelpContent.ts
@@ -55,8 +56,10 @@ src/
   stored state). Auto-stop at `MAX_RECORDING_TIME` (20 s).
 - **History culling.** Consecutive identical positions are omitted from `culledStateHistory` (for
   the trace) but kept in the full `stateHistory` (for derivative estimation during recording).
-- **Nested constants.** Physics constants live in `src/LadyBugConstants.ts` (fleet
-  carve-out for PhET-port layout); colors in `LadyBugColors.ts`.
+- **Constants & preferences.** Physics constants live in root `src/LadyBugConstants.ts`, profile
+  colors in `src/LadyBugColors.ts`, and startup vector-visibility query parameters
+  (`?showPosition`, `?showVelocity`, `?showAcceleration`) + Preferences dialog controls in
+  `src/preferences/`.
 
 ## View components
 
@@ -67,7 +70,9 @@ src/
 - **LadybugNode** — draggable sprite; drag listeners feed the model pen path.
 - **LadybugVectorsNode** — position (origin → ladybug), velocity, and acceleration arrows gated on
   `showPositionProperty` / `showVelocityProperty` / `showAccelerationProperty`. The position arrow
-  is slimmer and drawn last: in circular motion it is collinear with the acceleration arrow.
+  is slimmer and drawn last: in circular motion it is collinear with the acceleration arrow. Each
+  arrow exposes its localized accessible name via `tagName: "div"`, `ariaRole: "img"`,
+  `accessibleName`, and `ariaLabel`.
 - **FlowerNode** — decorative, non-pickable flower at the model origin (the position vector's tail
   and the circular rings' center).
 - **LadybugTraceNode** — line or dot trace from `culledStateHistory`; opacity fade per
@@ -88,13 +93,23 @@ add/remove patterns are minimal for this sim; the fleet memory-leak suite uses
 
 ## Testing
 
-`npm test` (vitest, `--expose-gc` for GC regression):
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
 
-- `tests/lady-bug/model/SamplingMotionModel.test.ts` — derivative sign, reset, constant-velocity
-  acceleration near zero
-- `tests/memory-leak.test.ts` — fleet-standard WeakRef/GC regression suite
+- **Unit & leak tests** (`npm test`, Vitest with `--expose-gc`):
+  - `tests/lady-bug/model/LadyBugModel.test.ts` — transport, 20 s recording cap, circular ring
+    scaling, recording start snapshots
+  - `tests/lady-bug/model/SamplingMotionModel.test.ts` — derivative sign, reset, constant-velocity
+    acceleration near zero
+  - `tests/lady-bug/view/SeekBar.test.ts` — seek handle placement on partial recordings
+  - `tests/memory-leak.test.ts` — fleet-standard WeakRef/GC regression suite (`tests/helpers/memoryLeak.ts`)
+- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and
+  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture`
+  and `npm run check:unused`.
+- **Browser, fuzz & soak:** `tests/browser/remote-control.spec.ts` (`npm run test:browser`),
+  `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`), and headless/browser memory soaks in
+  `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
 
-No Playwright fuzz suite; `npm run lint && npm run check && npm run build` is the CI gate.
+CI / release gate: `npm run lint && npm run check && npm run check:architecture && npm run check:unused && npm run build && npm test`.
 
 ## Multi-screen simulations
 
