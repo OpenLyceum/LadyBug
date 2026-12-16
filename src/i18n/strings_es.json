@@ -69,6 +69,15 @@
       "positionName": "Vector de posición",
       "velocityName": "Vector de velocidad",
       "accelerationName": "Vector de aceleración"
+    },
+    "responses": {
+      "motionManual": "Control manual activo.",
+      "motionLinear": "La mariquita sigue un movimiento lineal.",
+      "motionCircular": "La mariquita sigue un movimiento circular.",
+      "motionElliptical": "La mariquita sigue un movimiento elíptico.",
+      "ladybugReturned": "La mariquita regresó al origen.",
+      "recordingCleared": "Grabación borrada.",
+      "rewound": "Rebobinado al inicio."
     }
   },
   "keyboardHelp": {

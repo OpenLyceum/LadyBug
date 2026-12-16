@@ -57,7 +57,10 @@ export class PlaybackControls extends HBox {
 
     const rewindButton = new StepBackwardButton({
       radius: TRANSPORT_BUTTON_RADIUS,
-      listener: () => model.rewind(),
+      listener: () => {
+        model.rewind();
+        rewindButton.addAccessibleContextResponse(a11y.responses.rewoundStringProperty);
+      },
       accessibleName: a11y.controls.rewindStringProperty,
     });
 
@@ -76,7 +79,10 @@ export class PlaybackControls extends HBox {
 
     const clearButton = new TextPushButton(playback.clearStringProperty, {
       font: LABEL_FONT,
-      listener: () => model.clear(),
+      listener: () => {
+        model.clear();
+        clearButton.addAccessibleContextResponse(a11y.responses.recordingClearedStringProperty);
+      },
     });
 
     super({

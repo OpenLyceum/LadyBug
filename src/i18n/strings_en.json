@@ -69,6 +69,15 @@
       "positionName": "Position vector",
       "velocityName": "Velocity vector",
       "accelerationName": "Acceleration vector"
+    },
+    "responses": {
+      "motionManual": "Manual control active.",
+      "motionLinear": "Ladybug following linear motion.",
+      "motionCircular": "Ladybug following circular motion.",
+      "motionElliptical": "Ladybug following elliptical motion.",
+      "ladybugReturned": "Ladybug returned to the origin.",
+      "recordingCleared": "Recording cleared.",
+      "rewound": "Rewound to the start."
     }
   },
   "keyboardHelp": {

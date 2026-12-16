@@ -7,11 +7,13 @@ import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { TextPushButton } from "scenerystack/sun";
 import type { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/LadyBugButtonOptions.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LadyBugColors from "../../LadyBugColors.js";
 import LadyBugConstants from "../../LadyBugConstants.js";
 import type { LadyBugModel } from "../model/LadyBugModel.js";
+import { MotionType } from "../model/MotionType.js";
 import { FlowerNode } from "./FlowerNode.js";
 import { LadyBugScreenSummaryContent } from "./LadyBugScreenSummaryContent.js";
 import { LadybugNode } from "./LadybugNode.js";
@@ -84,11 +86,27 @@ export class LadyBugScreenView extends ScreenView {
     const ladybugOutOfBoundsProperty = new DerivedProperty([model.ladybug.positionProperty], () =>
       model.ladybugOutOfBounds(),
     );
+    const a11y = StringManager.getInstance().getA11yStrings();
     const returnButton = new TextPushButton(StringManager.getInstance().getReturnLadybugStringProperty(), {
       font: new PhetFont(RETURN_BUTTON_FONT_SIZE),
       baseColor: LadyBugColors.returnButtonFillProperty,
       visibleProperty: ladybugOutOfBoundsProperty,
-      listener: () => model.returnLadybug(),
+      listener: () => {
+        model.returnLadybug();
+        returnButton.addAccessibleContextResponse(a11y.responses.ladybugReturnedStringProperty);
+      },
+    });
+
+    const motionResponseByType = {
+      [MotionType.MANUAL]: a11y.responses.motionManualStringProperty,
+      [MotionType.LINEAR]: a11y.responses.motionLinearStringProperty,
+      [MotionType.CIRCULAR]: a11y.responses.motionCircularStringProperty,
+      [MotionType.ELLIPTICAL]: a11y.responses.motionEllipticalStringProperty,
+    };
+    const motionUtterance = new Utterance();
+    model.motionTypeProperty.lazyLink((motionType) => {
+      motionUtterance.alert = motionResponseByType[motionType];
+      this.addAccessibleContextResponse(motionUtterance);
     });
 
     const playbackControls = new PlaybackControls(model);

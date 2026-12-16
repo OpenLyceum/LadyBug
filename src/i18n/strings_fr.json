@@ -69,6 +69,15 @@
       "positionName": "Vecteur position",
       "velocityName": "Vecteur vitesse",
       "accelerationName": "Vecteur accélération"
+    },
+    "responses": {
+      "motionManual": "Contrôle manuel actif.",
+      "motionLinear": "La coccinelle suit un mouvement linéaire.",
+      "motionCircular": "La coccinelle suit un mouvement circulaire.",
+      "motionElliptical": "La coccinelle suit un mouvement elliptique.",
+      "ladybugReturned": "La coccinelle est ramenée à l'origine.",
+      "recordingCleared": "Enregistrement effacé.",
+      "rewound": "Retour au début de l'enregistrement."
     }
   },
   "keyboardHelp": {
