@@ -15,6 +15,7 @@ import {
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   MoveDraggableItemsKeyboardHelpSection,
+  TimeControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -46,6 +47,9 @@ export class LadyBugKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
     ]);
     KeyboardHelpSection.alignHelpSectionIcons([moveItems, seek]);
 
-    super([moveItems, seek], [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })]);
+    super(
+      [moveItems, seek],
+      [new TimeControlsKeyboardHelpSection(), new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
+    );
   }
 }
