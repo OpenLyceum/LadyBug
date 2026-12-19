@@ -50,7 +50,7 @@ Follows the shared [OpenLyceum accessibility convention](https://github.com/Open
 `LadyBugScreenView` registers `LadyBugScreenSummaryContent` (live current-details: ladybug
 position, speed, play state) via the `screenSummaryContent` super-option, and orders the PDOM
 through a wrapper `Node`. A11y strings live under the top-level `a11y` key in each locale JSON,
-via `StringManager.getA11yStrings()`.
+via `StringManager.getLadyBugA11yStrings()` (nested under `a11y.ladyBug`).
 
 ## Compliance carve-outs
 

@@ -81,7 +81,7 @@ export class RemoteControlPanel extends Panel {
   public constructor(model: LadyBugModel) {
     const strings = StringManager.getInstance();
     const remote = strings.getRemoteControlStrings();
-    const a11y = strings.getA11yStrings();
+    const a11y = strings.getLadyBugA11yStrings();
     const selectedModeProperty = new Property<UpdateMode>(UpdateMode.POSITION);
 
     const titleFont = new PhetFont({ size: TITLE_FONT_SIZE, weight: "bold" });

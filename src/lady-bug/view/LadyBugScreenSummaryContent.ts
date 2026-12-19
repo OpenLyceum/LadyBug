@@ -19,7 +19,7 @@ import type { LadyBugModel } from "../model/LadyBugModel.js";
 
 export class LadyBugScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: LadyBugModel) {
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
 
     const currentDetailsProperty = new DerivedProperty(
       [

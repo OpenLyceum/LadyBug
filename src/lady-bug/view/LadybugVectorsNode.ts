@@ -43,7 +43,7 @@ export class LadybugVectorsNode extends Node {
     super();
 
     const ladybug = model.ladybug;
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
 
     const positionArrow = new ArrowNode(0, 0, 0, 0, {
       ...POSITION_ARROW_OPTIONS,
