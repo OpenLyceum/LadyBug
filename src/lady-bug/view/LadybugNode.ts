@@ -100,7 +100,7 @@ const ANTENNA_TIP_RADIUS = 0.035;
 
 export class LadybugNode extends Node {
   public constructor(model: LadyBugModel, modelViewTransform: ModelViewTransform2) {
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
     super({
       cursor: "pointer",
       tagName: "div",

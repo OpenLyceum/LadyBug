@@ -35,50 +35,8 @@
   "playback": {
     "record": "Record",
     "playback": "Playback",
-    "clear": "Clear"
-  },
-  "returnLadybug": "Return Ladybug",
-  "a11y": {
-    "screenSummary": {
-      "playArea": "The play area shows a ladybug that moves around a two-dimensional area, with a flower at the origin. Position, velocity, and acceleration vectors and a trace of its path can be shown.",
-      "controlArea": "The controls choose how the ladybug moves — dragged by hand or following a chosen motion, with a small, medium, or large circle for circular motion — toggle the position, velocity, and acceleration vectors and the path trace, and record or replay the motion. A Reset All button returns the simulation to its starting state.",
-      "interactionHint": "Drag the ladybug or choose a motion, then watch its position, velocity, and acceleration vectors."
-    },
-    "currentDetails": "The ladybug is at position {{x}}, {{y}} meters, moving at {{speed}} meters per second. The simulation is {{state}}.",
-    "playingLabel": "playing",
-    "pausedLabel": "paused",
-    "controls": {
-      "ladybugName": "Ladybug",
-      "ladybugHelp": "Drag the ladybug to move it; recording starts automatically.",
-      "remotePadHelp": "Drag within the pad to set the selected quantity. Use the Position, Velocity, and Acceleration tabs to change the control mode.",
-      "seekBarName": "Playback position",
-      "recordMode": "Record or playback mode",
-      "playPauseStart": "Play",
-      "playPauseEnd": "Pause",
-      "stepForward": "Step forward",
-      "resetAll": "Reset All",
-      "rewind": "Rewind to the start"
-    },
-    "trace": {
-      "nodeName": "Motion path trace",
-      "lineHelp": "Trace shown as a continuous line.",
-      "dotsHelp": "Trace shown as dots.",
-      "offHelp": "Trace is hidden."
-    },
-    "vectorArrows": {
-      "positionName": "Position vector",
-      "velocityName": "Velocity vector",
-      "accelerationName": "Acceleration vector"
-    },
-    "responses": {
-      "motionManual": "Manual control active.",
-      "motionLinear": "Ladybug following linear motion.",
-      "motionCircular": "Ladybug following circular motion.",
-      "motionElliptical": "Ladybug following elliptical motion.",
-      "ladybugReturned": "Ladybug returned to the origin.",
-      "recordingCleared": "Recording cleared.",
-      "rewound": "Rewound to the start."
-    }
+    "clear": "Clear",
+    "returnLadybug": "Return Ladybug"
   },
   "keyboardHelp": {
     "seekHeading": "Playback position",
@@ -86,6 +44,50 @@
     "seekMoveDescription": "Move the playback handle left or right.",
     "seekSlower": "Move in smaller steps",
     "seekSlowerDescription": "Hold Shift to move the playback handle in smaller steps."
+  },
+  "a11y": {
+    "ladyBug": {
+      "screenSummary": {
+        "playArea": "The play area shows a ladybug that moves around a two-dimensional area, with a flower at the origin. Position, velocity, and acceleration vectors and a trace of its path can be shown.",
+        "controlArea": "The controls choose how the ladybug moves — dragged by hand or following a chosen motion, with a small, medium, or large circle for circular motion — toggle the position, velocity, and acceleration vectors and the path trace, and record or replay the motion. A Reset All button returns the simulation to its starting state.",
+        "interactionHint": "Drag the ladybug or choose a motion, then watch its position, velocity, and acceleration vectors."
+      },
+      "currentDetails": "The ladybug is at position {{x}}, {{y}} meters, moving at {{speed}} meters per second. The simulation is {{state}}.",
+      "playingLabel": "playing",
+      "pausedLabel": "paused",
+      "controls": {
+        "ladybugName": "Ladybug",
+        "ladybugHelp": "Drag the ladybug to move it; recording starts automatically.",
+        "remotePadHelp": "Drag within the pad to set the selected quantity. Use the Position, Velocity, and Acceleration tabs to change the control mode.",
+        "seekBarName": "Playback position",
+        "recordMode": "Record or playback mode",
+        "playPauseStart": "Play",
+        "playPauseEnd": "Pause",
+        "stepForward": "Step forward",
+        "resetAll": "Reset All",
+        "rewind": "Rewind to the start"
+      },
+      "trace": {
+        "nodeName": "Motion path trace",
+        "lineHelp": "Trace shown as a continuous line.",
+        "dotsHelp": "Trace shown as dots.",
+        "offHelp": "Trace is hidden."
+      },
+      "vectorArrows": {
+        "positionName": "Position vector",
+        "velocityName": "Velocity vector",
+        "accelerationName": "Acceleration vector"
+      },
+      "responses": {
+        "motionManual": "Manual control active.",
+        "motionLinear": "Ladybug following linear motion.",
+        "motionCircular": "Ladybug following circular motion.",
+        "motionElliptical": "Ladybug following elliptical motion.",
+        "ladybugReturned": "Ladybug returned to the origin.",
+        "recordingCleared": "Recording cleared.",
+        "rewound": "Rewound to the start."
+      }
+    }
   },
   "preferences": {
     "title": "Simulation",

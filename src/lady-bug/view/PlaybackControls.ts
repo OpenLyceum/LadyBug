@@ -39,7 +39,7 @@ function labelText(stringProperty: TReadOnlyProperty<string>): Node {
 export class PlaybackControls extends HBox {
   public constructor(model: LadyBugModel) {
     const playback = StringManager.getInstance().getPlaybackStrings();
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
 
     const recordPlaybackGroup = new AquaRadioButtonGroup<boolean>(
       model.recordingProperty,

@@ -37,7 +37,7 @@ export class SeekBar extends Node {
     super({
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().controls.seekBarNameStringProperty,
+      accessibleName: StringManager.getInstance().getLadyBugA11yStrings().controls.seekBarNameStringProperty,
     });
 
     const track = new Rectangle(0, 0, width, BAR_HEIGHT, {

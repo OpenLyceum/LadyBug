@@ -35,50 +35,8 @@
   "playback": {
     "record": "Grabar",
     "playback": "Reproducción",
-    "clear": "Borrar"
-  },
-  "returnLadybug": "Devolver mariquita",
-  "a11y": {
-    "screenSummary": {
-      "playArea": "El área de juego muestra una mariquita que se mueve por un área bidimensional, con una flor en el origen. Se pueden mostrar los vectores de posición, velocidad y aceleración y una traza de su trayectoria.",
-      "controlArea": "Los controles eligen cómo se mueve la mariquita — arrastrada a mano o siguiendo un movimiento elegido, con un círculo pequeño, mediano o grande para el movimiento circular — activan los vectores de posición, velocidad y aceleración y la traza de la trayectoria, y graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-      "interactionHint": "Arrastra la mariquita o elige un movimiento, luego observa sus vectores de posición, velocidad y aceleración."
-    },
-    "currentDetails": "La mariquita está en la posición {{x}}, {{y}} metros, moviéndose a {{speed}} metros por segundo. La simulación está {{state}}.",
-    "playingLabel": "en marcha",
-    "pausedLabel": "en pausa",
-    "controls": {
-      "ladybugName": "Mariquita",
-      "ladybugHelp": "Arrastra la mariquita para moverla; la grabación comienza automáticamente.",
-      "remotePadHelp": "Arrastra dentro del panel para ajustar la cantidad seleccionada. Usa las pestañas Posición, Velocidad y Aceleración para cambiar el modo de control.",
-      "seekBarName": "Posición de reproducción",
-      "recordMode": "Modo de grabación o reproducción",
-      "playPauseStart": "Reproducir",
-      "playPauseEnd": "Pausa",
-      "stepForward": "Avanzar un paso",
-      "resetAll": "Restablecer todo",
-      "rewind": "Volver al inicio"
-    },
-    "trace": {
-      "nodeName": "Traza del movimiento",
-      "lineHelp": "Traza mostrada como línea continua.",
-      "dotsHelp": "Traza mostrada como puntos.",
-      "offHelp": "La traza está oculta."
-    },
-    "vectorArrows": {
-      "positionName": "Vector de posición",
-      "velocityName": "Vector de velocidad",
-      "accelerationName": "Vector de aceleración"
-    },
-    "responses": {
-      "motionManual": "Control manual activo.",
-      "motionLinear": "La mariquita sigue un movimiento lineal.",
-      "motionCircular": "La mariquita sigue un movimiento circular.",
-      "motionElliptical": "La mariquita sigue un movimiento elíptico.",
-      "ladybugReturned": "La mariquita regresó al origen.",
-      "recordingCleared": "Grabación borrada.",
-      "rewound": "Rebobinado al inicio."
-    }
+    "clear": "Borrar",
+    "returnLadybug": "Devolver mariquita"
   },
   "keyboardHelp": {
     "seekHeading": "Posición de reproducción",
@@ -86,6 +44,50 @@
     "seekMoveDescription": "Mueve el control de reproducción a la izquierda o a la derecha.",
     "seekSlower": "Mover en pasos más pequeños",
     "seekSlowerDescription": "Mantén Mayús para mover el control de reproducción en pasos más pequeños."
+  },
+  "a11y": {
+    "ladyBug": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra una mariquita que se mueve por un área bidimensional, con una flor en el origen. Se pueden mostrar los vectores de posición, velocidad y aceleración y una traza de su trayectoria.",
+        "controlArea": "Los controles eligen cómo se mueve la mariquita — arrastrada a mano o siguiendo un movimiento elegido, con un círculo pequeño, mediano o grande para el movimiento circular — activan los vectores de posición, velocidad y aceleración y la traza de la trayectoria, y graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Arrastra la mariquita o elige un movimiento, luego observa sus vectores de posición, velocidad y aceleración."
+      },
+      "currentDetails": "La mariquita está en la posición {{x}}, {{y}} metros, moviéndose a {{speed}} metros por segundo. La simulación está {{state}}.",
+      "playingLabel": "en marcha",
+      "pausedLabel": "en pausa",
+      "controls": {
+        "ladybugName": "Mariquita",
+        "ladybugHelp": "Arrastra la mariquita para moverla; la grabación comienza automáticamente.",
+        "remotePadHelp": "Arrastra dentro del panel para ajustar la cantidad seleccionada. Usa las pestañas Posición, Velocidad y Aceleración para cambiar el modo de control.",
+        "seekBarName": "Posición de reproducción",
+        "recordMode": "Modo de grabación o reproducción",
+        "playPauseStart": "Reproducir",
+        "playPauseEnd": "Pausa",
+        "stepForward": "Avanzar un paso",
+        "resetAll": "Restablecer todo",
+        "rewind": "Volver al inicio"
+      },
+      "trace": {
+        "nodeName": "Traza del movimiento",
+        "lineHelp": "Traza mostrada como línea continua.",
+        "dotsHelp": "Traza mostrada como puntos.",
+        "offHelp": "La traza está oculta."
+      },
+      "vectorArrows": {
+        "positionName": "Vector de posición",
+        "velocityName": "Vector de velocidad",
+        "accelerationName": "Vector de aceleración"
+      },
+      "responses": {
+        "motionManual": "Control manual activo.",
+        "motionLinear": "La mariquita sigue un movimiento lineal.",
+        "motionCircular": "La mariquita sigue un movimiento circular.",
+        "motionElliptical": "La mariquita sigue un movimiento elíptico.",
+        "ladybugReturned": "La mariquita regresó al origen.",
+        "recordingCleared": "Grabación borrada.",
+        "rewound": "Rebobinado al inicio."
+      }
+    }
   },
   "preferences": {
     "title": "Simulación",

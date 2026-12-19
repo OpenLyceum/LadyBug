@@ -86,16 +86,19 @@ export class LadyBugScreenView extends ScreenView {
     const ladybugOutOfBoundsProperty = new DerivedProperty([model.ladybug.positionProperty], () =>
       model.ladybugOutOfBounds(),
     );
-    const a11y = StringManager.getInstance().getA11yStrings();
-    const returnButton = new TextPushButton(StringManager.getInstance().getReturnLadybugStringProperty(), {
-      font: new PhetFont(RETURN_BUTTON_FONT_SIZE),
-      baseColor: LadyBugColors.returnButtonFillProperty,
-      visibleProperty: ladybugOutOfBoundsProperty,
-      listener: () => {
-        model.returnLadybug();
-        returnButton.addAccessibleContextResponse(a11y.responses.ladybugReturnedStringProperty);
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
+    const returnButton = new TextPushButton(
+      StringManager.getInstance().getPlaybackStrings().returnLadybugStringProperty,
+      {
+        font: new PhetFont(RETURN_BUTTON_FONT_SIZE),
+        baseColor: LadyBugColors.returnButtonFillProperty,
+        visibleProperty: ladybugOutOfBoundsProperty,
+        listener: () => {
+          model.returnLadybug();
+          returnButton.addAccessibleContextResponse(a11y.responses.ladybugReturnedStringProperty);
+        },
       },
-    });
+    );
 
     const motionResponseByType = {
       [MotionType.MANUAL]: a11y.responses.motionManualStringProperty,
@@ -121,7 +124,7 @@ export class LadyBugScreenView extends ScreenView {
       },
       bottom: layoutBounds.maxY - MARGIN,
       tandem: providedOptions.tandem.createTandem("resetAllButton"),
-      accessibleName: StringManager.getInstance().getA11yStrings().controls.resetAllStringProperty,
+      accessibleName: StringManager.getInstance().getLadyBugA11yStrings().controls.resetAllStringProperty,
     });
 
     // Position everything, and again whenever a piece changes size or the window is

@@ -31,7 +31,7 @@ export class LadybugTraceNode extends CanvasNode {
   private readonly modelViewTransform: ModelViewTransform2;
 
   public constructor(model: LadyBugModel, modelViewTransform: ModelViewTransform2, canvasBounds: Bounds2) {
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
     const traceHelpProperty = new DerivedProperty(
       [
         model.traceModeProperty,
