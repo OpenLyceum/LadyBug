@@ -1,113 +1,63 @@
-# Model - Lady Bug
+# Lady Bug — Model
 
-This document describes the model (the underlying physics, math, and behavior) for the simulation,
-in terms appropriate for an educator. It is the companion to
-[implementation-notes.md](./implementation-notes.md), which targets developers.
+See the [implementation notes](implementation-notes.md) for the sampling and recording code.
 
 ## Overview
 
-The simulation teaches **two-dimensional kinematics** through the motion of a ladybug in a flat
-play area. Students choose which quantity to control — **position**, **velocity**, or
-**acceleration** — and observe the other two as on-screen vectors, building intuition for how the
-three relate. Motion can be driven by dragging the bug, by a **remote-control pad** that sets the
-active vector, or by automated **presets** (linear, circular, or elliptical paths).
-
-The bug's path can be traced (line or dots), and the entire motion can be **recorded** and
-**played back** with a timeline scrubber so students compare what they felt while driving with
-what the vectors show afterward.
-
-This is a port of PhET's *Ladybug Motion 2D*. It is **not** *Ladybug Revolution*: there is **no
-rotatable platform**. The only rotation in the model is the ladybug's **heading** (it turns to
-face its velocity) and the geometry of the circular-motion preset, which moves the bug around a
-fixed ring (small, medium, or large) centered on a flower at the origin.
-
-Key ideas a student should take away:
-
-- Position, velocity, and acceleration are linked, but which one you "set" determines how the
-  others are found (direct placement vs. integration vs. differentiation).
-- Velocity and acceleration vectors are **estimated** from recent position history when position
-  is the driving quantity, so they **lag slightly** after sharp manual moves — by design, to
-  smooth noise.
-- Preset motions illustrate constant-speed straight travel, uniform circular motion, and
-  elliptical paths without the student having to integrate by hand.
+On the Lady Bug screen, drag the bug or use the remote pad to control position,
+velocity or acceleration. Compare the arrows with the line or dot trace, then
+scrub the recording to inspect a turn. The flower marks the fixed origin.
+The bug starts there at rest, paused in manual Position mode with a line trace.
+Velocity and acceleration are visible by default. Turn on position to see the
+arrow from the flower to the bug.
 
 ## Quantities and units
 
-The play area uses **centimeters** as the displayed length unit (a 5 cm scene diameter). Time is
-in **seconds**.
+Position **r** is measured in centimetres, velocity **v** in cm/s and acceleration
+**a** in cm/s². The model advances in steps of h = 1/30 s. The bug's heading
+follows its estimated direction of travel in manual mode and holds near rest.
 
-| Quantity | Symbol | Units | Notes |
-|---|---|---|---|
-| Position | **r** = (x, y) | cm | Location in the plane; origin at the play-area center (the flower); shown as a vector arrow from the origin |
-| Velocity | **v** = (vₓ, v_y) | cm/s | Rate of change of position; shown as a vector arrow |
-| Acceleration | **a** = (aₓ, a_y) | cm/s² | Rate of change of velocity; shown as a vector arrow |
-| Speed | \|**v**\| | cm/s | Magnitude of velocity |
-| Heading | θ | rad | Angle the ladybug faces; updates only when speed exceeds a tiny threshold |
-| Time | t | s | Simulation clock; recording capped at 20 s |
+## What the pad controls
 
-## Governing equations
+- **Position.** Dragging the bug also selects this behavior for the duration
+  of the drag. The bug follows a smoothed target. The model averages overlapping
+  groups of 21 positions, then groups the resulting 15 averages into three
+  means B, M and E in time order. The plotted position is M. The displayed
+  estimates are (E − B)/(10h) and 3.835(E − 2M + B)/(10h)². The acceleration
+  scale is tuned for display. This averaging explains why even position lags
+  a sudden reversal.
+- **Velocity.** Each step adds h**v** to position. The acceleration arrow
+  estimates the slope of the previous velocity samples by a straight-line
+  fit over at most six recorded states.
+- **Acceleration.** Forward Euler advances position using the **old** velocity,
+  then adds h**a** to velocity. From rest, velocity changes one step before
+  position does.
 
-The ladybug obeys the standard kinematic chain:
+## Prescribed paths
 
-```
-v = dr/dt        a = dv/dt
-```
+**Linear** launches along the current heading at 0.8 cm/s. At a rectangular
+play-area edge the normal velocity component reverses. The acceleration
+estimate spreads that instantaneous reversal over several samples.
 
-**When velocity or acceleration drives motion**, the model integrates forward each fixed step Δt:
+**Circular** first moves toward the chosen ring, then turns clockwise. Small,
+Medium and Large (default) have radii 0.7, 1.4 and 2.1 cm. The model rounds
+the number of steps per turn up to 207, giving T = 6.9 s on every ring.
+Once on the ring, speed is ωr and inward acceleration is ω²r, with ω = 2π/T.
+Both magnitudes therefore scale 1 ∶ 2 ∶ 3. Changing rings introduces another
+radial transition.
 
-```
-r ← r + v · Δt                    (velocity mode)
-v ← v + a · Δt ,  r ← r + v · Δt   (acceleration mode)
-```
-
-**When position drives motion**, the student sets position directly (drag or remote pad). Velocity
-and acceleration are **not** integrated from forces; they are **differentiated** from a rolling
-window of recent position samples, with extra smoothing so the displayed vectors match the feel of
-the original PhET sim.
-
-**Automated presets** bypass manual control:
-
-- **Linear** — constant speed along the current heading; the bug **reflects** off the square
-  scene boundary (elastic bounce).
-- **Circular** — uniform circular motion at a calibrated angular rate ω around a ring centered on
-  the origin. The ring is **Small / Medium / Large** (0.7, 1.4, 2.1 cm — a 1 : 2 : 3 ratio).
-  Because ω is the same for every ring, the period is the same, and speed v = ωr and centripetal
-  acceleration a = ω²r = v²/r both scale **1 : 2 : 3** — easy to compare side by side. The
-  position vector points outward from the flower, velocity is tangent, and acceleration points
-  back toward the flower (antiparallel to position). Switching size mid-motion walks the bug
-  radially to the new ring before it resumes circling.
-- **Elliptical** — parametric motion on a fixed ellipse (semi-axes 2 cm and 1.4 cm).
-
-## Control modes and record/playback
-
-| Mode | Student sets | Model derives |
-|---|---|---|
-| Position | **r** (drag / pad) | **v**, **a** by smoothed differentiation |
-| Velocity | **v** (pad) | **r** by integration; **a** by differentiation |
-| Acceleration | **a** (pad) | **v** and **r** by integration |
-
-While **recording**, each step appends state to a history buffer and advances time. When
-recording stops (manually or at the 20 s cap), playback applies stored states at the scrubber
-time — physics is not re-run during playback.
+**Elliptical** sets (x, y) = (2 cos φ, 1.4 sin φ) cm. Phase increases by
+2π/614 per step. The model uses the exact derivatives of this path. Speed
+varies even though phase advances uniformly, and **a** = −(dφ/dt)²**r**.
 
 ## Simplifications and assumptions
 
-- **Pure kinematics** — no forces, mass, friction, or Newton's laws; motion is prescribed, not
-  caused by interactions.
-- **Point particle** — the ladybug graphic has no size in the physics; collision with walls is
-  only implemented for the linear preset (bounce). Manual dragging can place the bug outside the
-  nominal scene bounds; the view indicates when that happens.
-- **No rotatable platform** — unlike *Ladybug Revolution*, the coordinate frame never spins
-  under the bug.
-- **Smoothed derivatives** — position-mode velocity and acceleration lag sharp turns slightly;
-  this matches the pedagogical trade-off in the PhET original (readable vectors vs. instant
-  response).
-- **Fixed internal timestep** (~30 Hz) — all tuned preset speeds and derivative scaling assume
-  this step; display frame rate does not change the physics speed.
+Motion is prescribed without a force or mass model. Only Linear reflects
+at the edges. The bug can leave the visible area in manual motion.
+Recording stops at 20 s and returns to the beginning. Playback uses the
+nearest saved state, so scrubbing between samples cannot reveal finer motion.
 
 ## References
 
-- Two-dimensional kinematics, any introductory mechanics text (e.g. Halliday, Resnick & Walker,
-  *Fundamentals of Physics*, Ch. 4).
-- PhET Interactive Simulations, [*Ladybug Motion 2D*](https://phet.colorado.edu/en/simulations/ladybug-motion-2d)
-  (University of Colorado) — original Java simulation this port reimplements.
+PhET Interactive Simulations, [Ladybug Motion 2D](https://phet.colorado.edu/en/simulations/ladybug-motion-2d),
+the original simulation and source of the position smoothing approach.
