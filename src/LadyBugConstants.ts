@@ -55,17 +55,18 @@ const LadyBugConstants = {
   // Remote-control pad: side length of the square drag area, in view pixels.
   REMOTE_PAD_SIZE: 130,
 
-  // ── Manual (position-mode) velocity / acceleration fudge factors ─────────────
+  // ── Manual (position-mode) velocity / acceleration scale factors ─────────────
   //
-  // These were tuned empirically in the original Java PhET simulation so that the
-  // sampled position window produces v and a values that "feel right" when displayed
-  // as on-screen vectors. Because updatePositionMode() always runs with
-  // deltaTime = FIXED_DT, both factors collapse to fixed dimensionless multipliers.
+  // These turn the differences between the sampled window averages into cm/s and cm/s².
+  // They follow from the window spacing (SAMPLING_NUM_AVERAGED = 5 steps), so change
+  // them together.
   //
   //   vscale = 1 / deltaTime / POSITION_MODE_V_SCALE_FACTOR
   //   ascale = vscale² × POSITION_MODE_A_SCALE_FACTOR
-  POSITION_MODE_V_SCALE_FACTOR: 10, // denominates 1/dt to calibrate velocity units
-  POSITION_MODE_A_SCALE_FACTOR: 3.835, // calibrates vscale² to produce the acceleration scale
+  // The first and last window averages are 10 steps apart.
+  POSITION_MODE_V_SCALE_FACTOR: 10,
+  // The three window averages are 5 steps apart, so a = (E − 2M + B) / (5h)² = 4 × (E − 2M + B) / (10h)².
+  POSITION_MODE_A_SCALE_FACTOR: 4,
 
   // Minimum speed (cm/s) required to update the ladybug's heading angle.
   // Below this threshold the heading holds steady to prevent jitter when nearly stopped.
@@ -86,13 +87,12 @@ const LadyBugConstants = {
 
   // ── Elliptical-motion preset ─────────────────────────────────────────────────
   //
-  // ELLIPTICAL_STEPS_PER_SECOND: number of parametric steps per second of simulation time.
-  // Derived from the original Java values:
-  //   (79 / 0.015) × 0.7 × 5
-  // where 0.015 s is the reference timestep the constant 79 was tuned against, and
-  // 0.7 × 5 are empirical speed-scale factors from the original simulation.
-  // Usage: n = floor(ELLIPTICAL_STEPS_PER_SECOND × dt);  t += 2π / n  per fixed step.
-  ELLIPTICAL_STEPS_PER_SECOND: (79 / 0.015) * 0.7 * 5,
+  // Time (s) for one turn. It must stay below MAX_RECORDING_TIME so that a single
+  // recording shows a complete, closed ellipse.
+  ELLIPTICAL_PERIOD: 19,
+
+  // Relative distance from the ellipse within which the bug counts as being on it.
+  ON_ELLIPSE_TOLERANCE: 1e-6,
 } as const;
 
 LadyBugNamespace.register("LadyBugConstants", LadyBugConstants);

@@ -4,6 +4,7 @@ import LadyBugConstants from "../../../src/LadyBugConstants.js";
 import { CIRCLE_RADIUS_BY_SIZE, CIRCLE_SIZE_VALUES, CircleSize } from "../../../src/lady-bug/model/CircleSize.js";
 import { LadyBugModel } from "../../../src/lady-bug/model/LadyBugModel.js";
 import { MotionType } from "../../../src/lady-bug/model/MotionType.js";
+import { UpdateMode } from "../../../src/lady-bug/model/UpdateMode.js";
 import { LadyBugPreferencesModel } from "../../../src/preferences/LadyBugPreferencesModel.js";
 
 describe("LadyBugModel transport", () => {
@@ -142,5 +143,215 @@ describe("recording start snapshots", () => {
     model.stepOnce();
     model.rewind();
     expect(model.ladybug.position.equals(new Vector2(2, 3))).toBe(true);
+  });
+});
+
+const createModel = (): LadyBugModel => new LadyBugModel(new LadyBugPreferencesModel());
+const run = (model: LadyBugModel, steps: number): void => {
+  for (let i = 0; i < steps; i++) {
+    model.step(LadyBugConstants.FIXED_DT);
+  }
+};
+const stepTimes = (model: LadyBugModel, steps: number): void => {
+  for (let i = 0; i < steps; i++) {
+    model.stepOnce();
+  }
+};
+
+describe("leaving an unfinished approach to the ring", () => {
+  const abandonApproach = (motionType: MotionType): LadyBugModel => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.CIRCULAR;
+    model.play();
+    run(model, 15);
+    expect(model.ladybug.position.magnitude).toBeLessThan(LadyBugConstants.CIRCLE_RADIUS_LARGE - 0.1);
+    model.motionTypeProperty.value = motionType;
+    run(model, 5);
+    model.motionTypeProperty.value = MotionType.MANUAL;
+    return model;
+  };
+
+  it.each([MotionType.MANUAL, MotionType.LINEAR, MotionType.ELLIPTICAL])("keeps velocity control via %s", (via) => {
+    const model = abandonApproach(via);
+    model.updateModeProperty.value = UpdateMode.VELOCITY;
+    model.ladybug.setVelocityXY(0.5, 0);
+    const startX = model.ladybug.position.x;
+    run(model, 30);
+    expect(model.ladybug.velocity.x).toBeCloseTo(0.5, 6);
+    expect(model.ladybug.position.x - startX).toBeCloseTo(0.5, 6);
+  });
+
+  it("keeps acceleration control", () => {
+    const model = abandonApproach(MotionType.MANUAL);
+    model.updateModeProperty.value = UpdateMode.ACCELERATION;
+    model.ladybug.setVelocityXY(0, 0);
+    model.ladybug.setAccelerationXY(0.5, 0);
+    run(model, 30);
+    expect(model.ladybug.velocity.x).toBeCloseTo(0.5, 6);
+  });
+});
+
+describe("keyboard dragging", () => {
+  it("covers the distance of the accumulated key movement", () => {
+    const model = createModel();
+    model.startSampling();
+    model.play();
+    // 60 Hz key callbacks at 1.2 cm/s for 2 s, then time for the filter to catch up.
+    for (let i = 0; i < 120; i++) {
+      model.translateSamplePoint(new Vector2(0.02, 0));
+      model.step(1 / 60);
+    }
+    expect(model.ladybug.position.x).toBeGreaterThan(1.5);
+    model.stopSampling();
+    run(model, 40);
+    expect(model.ladybug.position.x).toBeCloseTo(2.4, 6);
+  });
+});
+
+describe("position target", () => {
+  it("keeps a target set between Play and the first step", () => {
+    const model = createModel();
+    model.play();
+    model.startSampling();
+    model.setSamplePoint(new Vector2(1, 0));
+    run(model, 60);
+    expect(model.ladybug.position.x).toBeCloseTo(1, 6);
+  });
+});
+
+describe("seeking", () => {
+  it("restores the ladybug in a recording made with Step", () => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    stepTimes(model, 30);
+    model.setTime(0.5);
+    expect(model.ladybug.position.x).toBeCloseTo(0.4, 6);
+  });
+
+  it("resumes position mode from the restored position", () => {
+    const model = createModel();
+    model.play();
+    model.setSamplePoint(new Vector2(2, 0));
+    run(model, 60);
+    model.pause();
+    model.setTime(0.6);
+    const x = model.ladybug.position.x;
+    expect(x).toBeGreaterThan(0);
+    expect(x).toBeLessThan(1.9);
+    model.play();
+    run(model, 20);
+    expect(model.ladybug.position.x).toBeCloseTo(x, 6);
+  });
+
+  it.each(["pause and Play", "switching to Record during playback"])("resumes the ellipse in phase after %s", (how) => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.ELLIPTICAL;
+    model.play();
+    run(model, 300);
+    if (how === "pause and Play") {
+      model.pause();
+      model.setTime(3);
+      model.play();
+    } else {
+      model.recordingProperty.value = false;
+      model.setTime(3);
+      model.recordingProperty.value = true;
+    }
+    const position = model.ladybug.position.copy();
+    const { velocity } = model.ladybug;
+    run(model, 1);
+    expect(model.ladybug.position.distance(position)).toBeCloseTo(velocity.magnitude * LadyBugConstants.FIXED_DT, 3);
+  });
+
+  it("replays from the start when Play is pressed at the end of a recording", () => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    stepTimes(model, 30);
+    model.recordingProperty.value = false;
+    model.play();
+    run(model, 40);
+    expect(model.isPlayingProperty.value).toBe(false);
+    expect(model.timeProperty.value).toBeCloseTo(1, 6);
+    model.play();
+    run(model, 5);
+    expect(model.isPlayingProperty.value).toBe(true);
+    expect(model.timeProperty.value).toBeCloseTo(5 / 30, 6);
+    expect(model.ladybug.position.x).toBeCloseTo((0.8 * 5) / 30, 6);
+  });
+});
+
+describe("Return Ladybug", () => {
+  it("stops an accelerating ladybug at the origin", () => {
+    const model = createModel();
+    model.updateModeProperty.value = UpdateMode.ACCELERATION;
+    model.ladybug.setAccelerationXY(0.5, 0);
+    model.play();
+    run(model, 120);
+    expect(model.ladybugOutOfBounds()).toBe(true);
+    model.returnLadybug();
+    run(model, 60);
+    expect(model.ladybug.position.equals(Vector2.ZERO)).toBe(true);
+    expect(model.ladybug.acceleration.equals(Vector2.ZERO)).toBe(true);
+  });
+
+  it("relaunches Linear along the current heading", () => {
+    const model = createModel();
+    model.ladybug.setAngle(1);
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    stepTimes(model, 5);
+    model.returnLadybug();
+    stepTimes(model, 5);
+    expect(model.ladybug.position.angle).toBeCloseTo(1, 6);
+    expect(model.ladybug.velocity.magnitude).toBeCloseTo(LadyBugConstants.LINEAR_SPEED, 6);
+  });
+});
+
+describe("motion accuracy", () => {
+  it("reports the true velocity and acceleration in position mode", () => {
+    const model = createModel();
+    model.play();
+    for (let i = 0; i < 90; i++) {
+      const t = i * LadyBugConstants.FIXED_DT;
+      model.setSamplePoint(new Vector2(0.5 * t * t, 0.3 * t));
+      run(model, 1);
+    }
+    expect(model.ladybug.acceleration.x).toBeCloseTo(1, 6);
+    expect(model.ladybug.acceleration.y).toBeCloseTo(0, 6);
+    expect(model.ladybug.velocity.y).toBeCloseTo(0.3, 6);
+  });
+
+  it("closes the ellipse within one recording", () => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.ELLIPTICAL;
+    model.play();
+    run(model, 610);
+    expect(model.recordingProperty.value).toBe(false);
+    // The first record is the pose before launch, so measure from the second one.
+    const [, first, ...rest] = model.culledStateHistory;
+    const closing = rest.slice(-60).map((state) => state.position.distance(first?.position ?? Vector2.ZERO));
+    expect(Math.min(...closing)).toBeLessThan(0.02);
+  });
+
+  it("bounces Linear off a straight edge", () => {
+    const model = createModel();
+    model.ladybug.setAngle(0.5);
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    model.play();
+    run(model, 120);
+    expect(model.ladybug.velocity.angle).toBeCloseTo(Math.PI - 0.5, 6);
+    expect(model.ladybugOutOfBounds()).toBe(false);
+  });
+});
+
+describe("vector preferences", () => {
+  it("apply to the running model at once", () => {
+    const preferences = new LadyBugPreferencesModel();
+    const model = new LadyBugModel(preferences);
+    preferences.showPositionProperty.value = true;
+    preferences.showVelocityProperty.value = false;
+    preferences.showAccelerationProperty.value = false;
+    expect(model.showPositionProperty.value).toBe(true);
+    expect(model.showVelocityProperty.value).toBe(false);
+    expect(model.showAccelerationProperty.value).toBe(false);
   });
 });

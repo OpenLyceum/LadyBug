@@ -76,6 +76,9 @@ export class LadyBugModel implements TModel, MoverContext {
   private time = 0;
   private timeAccumulator = 0;
 
+  // True once the ladybug has been set from the recording, until recording resumes.
+  private restoredFromHistory = false;
+
   private readonly preferences: LadyBugPreferencesModel;
 
   public constructor(preferences: LadyBugPreferencesModel) {
@@ -83,12 +86,14 @@ export class LadyBugModel implements TModel, MoverContext {
     this.applyPreferences();
     this.recordingProperty.lazyLink((recording) => {
       if (!recording) {
-        this.prepareForPlayback();
         // Rewind to the start so Play doesn't immediately stop because this.time is
         // already at (or past) furthestRecordedTimeProperty.
         this.time = 0;
         this.timeProperty.value = 0;
         this.applyPlaybackState();
+      } else if (this.isPlayingProperty.value) {
+        // Playback turned into recording without a pause: branch off from here.
+        this.clearHistoryAfter(this.time);
       }
     });
     this.isPlayingProperty.lazyLink((isPlaying) => this.pausedChanged(!isPlaying));
@@ -99,6 +104,17 @@ export class LadyBugModel implements TModel, MoverContext {
       }
     });
     this.motionTypeProperty.lazyLink((type) => this.mover.setMotionType(type));
+    // The preferences set the startup vectors, and changing one applies at once.
+    // The model and the preferences both live as long as the sim.
+    preferences.showPositionProperty.lazyLink((show) => {
+      this.showPositionProperty.value = show;
+    });
+    preferences.showVelocityProperty.lazyLink((show) => {
+      this.showVelocityProperty.value = show;
+    });
+    preferences.showAccelerationProperty.lazyLink((show) => {
+      this.showAccelerationProperty.value = show;
+    });
     // A new ring size sends the bug back through the "move toward the ring" phase,
     // which samples position, so start that from a clean history.
     this.circleSizeProperty.lazyLink(() => {
@@ -136,7 +152,11 @@ export class LadyBugModel implements TModel, MoverContext {
         !this.isPlayingProperty.value ||
         (this.stateHistory[this.stateHistory.length - 1]?.time ?? 0) > this.time)
     ) {
-      this.clearHistoryAfter(this.time);
+      // Starting to play already cleared the history. Doing it again here would drop a
+      // target set since then, such as a press on the remote pad.
+      if (this.stateHistory.length > 0 || !this.isPlayingProperty.value) {
+        this.clearHistoryAfter(this.time);
+      }
       this.recordState();
     }
     this.time = Math.min(
@@ -198,9 +218,7 @@ export class LadyBugModel implements TModel, MoverContext {
       this.samplingMotionModel.addPointAndUpdate(this.getLastSamplePoint());
       this.ladybug.setPosition(this.samplingMotionModel.getAverageMid());
 
-      // Fudge factors (from PhET) that put the model v and a on the right scale for
-      // the fixed timestep. With deltaTime = FIXED_DT these are constant.
-      // See LadyBugConstants for the rationale behind each scaling factor.
+      // Convert differences between window averages to cm/s and cm/s²; see LadyBugConstants.
       const vscale = 1 / deltaTime / LadyBugConstants.POSITION_MODE_V_SCALE_FACTOR;
       const ascale = vscale * vscale * LadyBugConstants.POSITION_MODE_A_SCALE_FACTOR;
       this.ladybug.setVelocity(this.samplingMotionModel.getVelocity().timesScalar(vscale));
@@ -244,6 +262,14 @@ export class LadyBugModel implements TModel, MoverContext {
 
   public setSamplePoint(point: Vector2): void {
     this.penPoint = new Vector2(point.x, point.y);
+  }
+
+  /**
+   * Moves the target by a delta. Keyboard drags use this rather than offsetting the
+   * ladybug's position, which lags the target and would swallow each small step.
+   */
+  public translateSamplePoint(delta: Vector2): void {
+    this.penPoint = this.penPoint.plus(delta);
   }
 
   private recordCurrentPenPoint(): void {
@@ -293,28 +319,26 @@ export class LadyBugModel implements TModel, MoverContext {
     const record = this.findStateWithClosestTime(this.time);
     if (record) {
       record.apply(this.ladybug);
+      this.restoredFromHistory = true;
     }
   }
 
   private findStateWithClosestTime(time: number): LadybugStateRecord | null {
-    if (!this.historyTimes) {
-      return null;
-    }
+    // recordState() drops the cache, including for paused Step presses, so rebuild on demand.
+    this.historyTimes ??= this.stateHistory.map((state) => state.time);
     const index = closestIndex(this.historyTimes, time);
     return this.stateHistory[index] ?? null;
   }
 
-  private prepareForPlayback(): void {
-    this.historyTimes = this.stateHistory.map((state) => state.time);
-  }
-
   private pausedChanged(paused: boolean): void {
     if (paused) {
-      this.prepareForPlayback();
-    } else if (!this.recordingProperty.value) {
-      this.prepareForPlayback();
-    } else {
+      return;
+    }
+    if (this.recordingProperty.value) {
       this.clearHistoryAfter(this.time);
+    } else if (this.time > this.furthestRecordedTimeProperty.value - LadyBugConstants.FIXED_DT / 2) {
+      // Play at the end of the recording replays it from the start.
+      this.setTime(0);
     }
   }
 
@@ -338,9 +362,15 @@ export class LadyBugModel implements TModel, MoverContext {
     this.historyTimes = null;
     this.furthestRecordedTimeProperty.value = time;
 
-    if (this.penDown && this.mover.isManual()) {
+    // The filter, pen target and ellipse phase are not part of a state record. After a
+    // seek they still describe the discarded motion, so restart them from the ladybug.
+    if (this.restoredFromHistory || (this.penDown && this.mover.isManual())) {
       this.clearSampleHistory();
       this.resetSamplingMotionModel();
+    }
+    if (this.restoredFromHistory) {
+      this.mover.resumeFromLadybugState();
+      this.restoredFromHistory = false;
     }
     this.historyRemovedEmitter.emit();
   }
@@ -396,6 +426,7 @@ export class LadyBugModel implements TModel, MoverContext {
   public returnLadybug(): void {
     this.ladybug.setPositionXY(0, 0);
     this.ladybug.setVelocityXY(0, 0);
+    this.ladybug.setAccelerationXY(0, 0);
     this.clearSampleHistory();
     this.setSamplePoint(this.ladybug.position);
     this.resetSamplingMotionModel();
@@ -485,6 +516,7 @@ export class LadyBugModel implements TModel, MoverContext {
     this.ladybug.reset();
     this.resetSamplingMotionModel();
     this.penPoint = new Vector2(0, 0);
+    this.restoredFromHistory = false;
     this.stopSampling();
     this.mover.reset();
   }

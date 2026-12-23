@@ -23,8 +23,8 @@ follows its estimated direction of travel in manual mode and holds near rest.
   of the drag. The bug follows a smoothed target. The model averages overlapping
   groups of 21 positions, then groups the resulting 15 averages into three
   means B, M and E in time order. The plotted position is M. The displayed
-  estimates are (E − B)/(10h) and 3.835(E − 2M + B)/(10h)². The acceleration
-  scale is tuned for display. This averaging explains why even position lags
+  estimates are (E − B)/(10h) and (E − 2M + B)/(5h)², because neighbouring
+  means are five steps apart. This averaging explains why even position lags
   a sudden reversal.
 - **Velocity.** Each step adds h**v** to position. The acceleration arrow
   estimates the slope of the previous velocity samples by a straight-line
@@ -47,7 +47,7 @@ Both magnitudes therefore scale 1 ∶ 2 ∶ 3. Changing rings introduces another
 radial transition.
 
 **Elliptical** sets (x, y) = (2 cos φ, 1.4 sin φ) cm. Phase increases by
-2π/614 per step. The model uses the exact derivatives of this path. Speed
+2π/570 per step, so one turn takes 19 s and fits in a single recording. The model uses the exact derivatives of this path. Speed
 varies even though phase advances uniformly, and **a** = −(dφ/dt)²**r**.
 
 ## Simplifications and assumptions

@@ -9,7 +9,7 @@ motion, position, velocity, and acceleration by dragging the ladybug or choosing
 
 ## Features
 
-- Single-screen 2D kinematics in a circular play area
+- Single-screen 2D kinematics in a rectangular play area
 - Drag the ladybug directly, or use the **Remote Control** pad to set position, velocity, or acceleration
 - Motion presets: manual, linear, circular (small / medium / large ring), and elliptical paths
 - Position, velocity, and acceleration vectors; the position vector starts at a flower marking the origin

@@ -8,7 +8,7 @@
  * Modeled after edu.colorado.phet.ladybugmotion2d.model.LadybugMotionModel.
  */
 
-import { type Bounds2, Vector2 } from "scenerystack/dot";
+import { type Bounds2, roundSymmetric, Vector2 } from "scenerystack/dot";
 import LadyBugConstants from "../../LadyBugConstants.js";
 import type { Ladybug } from "./Ladybug.js";
 import { MotionType } from "./MotionType.js";
@@ -21,8 +21,6 @@ export interface MoverContext {
   getCircleRadius(): number;
   estimateAcceleration(): Vector2;
   setSamplePoint(point: Vector2): void;
-  startSampling(): void;
-  stopSampling(): void;
   updatePositionMode(dt: number): void;
   clearSampleHistory(): void;
   resetSamplingMotionModel(): void;
@@ -31,7 +29,7 @@ export interface MoverContext {
 
 export class LadybugMover {
   private motionType: MotionType = MotionType.MANUAL;
-  private elapsedEllipticalTime = 0;
+  private ellipticalPhase = 0; // radians
   private readonly context: MoverContext;
 
   public constructor(context: MoverContext) {
@@ -53,6 +51,21 @@ export class LadybugMover {
     this.setMotionType(MotionType.MANUAL);
   }
 
+  /**
+   * Continues from the ladybug's current state after it was restored from the recording.
+   * Linear and Circular read everything from the ladybug; Elliptical also needs its phase,
+   * recovered from the position. A bug that is not on the ellipse starts it afresh.
+   */
+  public resumeFromLadybugState(): void {
+    if (this.motionType !== MotionType.ELLIPTICAL) {
+      return;
+    }
+    const cosPhase = this.context.ladybug.position.x / LadyBugConstants.ELLIPSE_A;
+    const sinPhase = this.context.ladybug.position.y / LadyBugConstants.ELLIPSE_B;
+    const isOnEllipse = Math.abs(Math.hypot(cosPhase, sinPhase) - 1) < LadyBugConstants.ON_ELLIPSE_TOLERANCE;
+    this.ellipticalPhase = isOnEllipse ? Math.atan2(sinPhase, cosPhase) : 0;
+  }
+
   private init(): void {
     const { context } = this;
     const ladybug = context.ladybug;
@@ -68,7 +81,7 @@ export class LadybugMover {
         context.resetSamplingMotionModel();
         break;
       case MotionType.ELLIPTICAL:
-        this.elapsedEllipticalTime = 0;
+        this.ellipticalPhase = 0;
         break;
     }
   }
@@ -94,7 +107,10 @@ export class LadybugMover {
     const ladybug = context.ladybug;
     const speed = LadyBugConstants.LINEAR_SPEED;
 
-    ladybug.setVelocity(Vector2.createPolar(speed, ladybug.velocity.angle));
+    // A stopped bug (e.g. just returned to the origin) has no velocity direction, so
+    // relaunch it along its heading.
+    const direction = ladybug.velocity.magnitude > 0 ? ladybug.velocity.angle : ladybug.angleProperty.value;
+    ladybug.setVelocity(Vector2.createPolar(speed, direction));
     ladybug.updatePositionFromVelocity(dt);
 
     let x = ladybug.position.x;
@@ -139,9 +155,9 @@ export class LadybugMover {
     const speed = LadyBugConstants.CIRCLE_SPEED;
 
     if (distanceFromRing > speed + LadyBugConstants.CIRCULAR_RING_TOLERANCE) {
-      // Move toward the ring.
+      // Move toward the ring, through the position filter. This must not touch the user's
+      // pen-down flag, which would outlive an approach that is abandoned partway.
       const velocity = new Vector2(speed, 0).rotated(position.angle).timesScalar(dx < 0 ? -1 : 1);
-      context.startSampling();
       context.setSamplePoint(new Vector2(position.x + velocity.x / dt, position.y + velocity.y / dt));
       context.updatePositionMode(dt);
     } else {
@@ -154,8 +170,6 @@ export class LadybugMover {
       const angle = position.angle;
       const stepsPerRevolution = Math.ceil((2 * Math.PI) / (LadyBugConstants.CIRCULAR_ANGULAR_RATE * dt));
       const newAngle = angle - (2 * Math.PI) / stepsPerRevolution;
-
-      context.stopSampling();
 
       ladybug.setPosition(new Vector2(1, 0).rotated(newAngle).timesScalar(r));
 
@@ -175,12 +189,11 @@ export class LadybugMover {
     const b = LadyBugConstants.ELLIPSE_B;
 
     // Advance the parametric angle by 2π / n per step, where n is the total number of
-    // steps per revolution. See LadyBugConstants.ELLIPTICAL_STEPS_PER_SECOND for the
-    // calibration rationale behind the factor.
-    const n = Math.max(1, Math.floor(LadyBugConstants.ELLIPTICAL_STEPS_PER_SECOND * dt));
+    // steps per revolution.
+    const n = Math.max(1, roundSymmetric(LadyBugConstants.ELLIPTICAL_PERIOD / dt));
     const deltaT = (2 * Math.PI) / n;
-    this.elapsedEllipticalTime += deltaT;
-    const t = this.elapsedEllipticalTime;
+    this.ellipticalPhase += deltaT;
+    const t = this.ellipticalPhase;
 
     // omega (rad/s) converts parametric derivatives to real-time derivatives via the
     // chain rule: dPos/dt_real = dPos/dt_param × omega, d²Pos/dt_real² = … × omega².
