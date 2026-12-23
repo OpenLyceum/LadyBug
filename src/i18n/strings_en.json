@@ -52,7 +52,13 @@
         "controlArea": "The controls choose how the ladybug moves — dragged by hand or following a chosen motion, with a small, medium, or large circle for circular motion — toggle the position, velocity, and acceleration vectors and the path trace, and record or replay the motion. A Reset All button returns the simulation to its starting state.",
         "interactionHint": "Drag the ladybug or choose a motion, then watch its position, velocity, and acceleration vectors."
       },
-      "currentDetails": "The ladybug is at position {{x}}, {{y}} meters, moving at {{speed}} meters per second. The simulation is {{state}}.",
+      "currentDetails": "The ladybug is {{x}} centimeters {{horizontal}} and {{y}} centimeters {{vertical}} the flower, moving at {{speed}} centimeters per second with an acceleration of {{acceleration}} centimeters per second squared. Selected motion: {{motion}}. The simulation is {{state}}.",
+      "directions": {
+        "left": "left of",
+        "right": "right of",
+        "above": "above",
+        "below": "below"
+      },
       "playingLabel": "playing",
       "pausedLabel": "paused",
       "controls": {
@@ -60,6 +66,7 @@
         "ladybugHelp": "Drag the ladybug to move it; recording starts automatically.",
         "remotePadHelp": "Drag within the pad to set the selected quantity. Use the Position, Velocity, and Acceleration tabs to change the control mode.",
         "seekBarName": "Playback position",
+        "seekBarValue": "{{time}} of {{duration}} seconds",
         "recordMode": "Record or playback mode",
         "playPauseStart": "Play",
         "playPauseEnd": "Pause",

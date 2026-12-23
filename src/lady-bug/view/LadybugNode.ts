@@ -170,8 +170,7 @@ export class LadybugNode extends Node {
           shiftDragSpeed: 40,
           start: startPositionDrive,
           drag: (_event, listener) => {
-            const next = ladybug.positionProperty.value.plusXY(listener.modelDelta.x, listener.modelDelta.y);
-            model.setSamplePoint(next);
+            model.translateSamplePoint(listener.modelDelta);
           },
           end: () => {
             model.stopSampling();

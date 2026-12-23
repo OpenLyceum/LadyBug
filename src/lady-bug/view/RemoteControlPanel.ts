@@ -69,6 +69,12 @@ const PANEL_Y_MARGIN = 8;
 // Vertical spacing (px) between the title, tab row, and pad inside the VBox.
 const VBOX_SPACING = 6;
 
+/** Shrinks a vector that would leave the pad, keeping its direction. */
+function limitToPad(tip: Vector2): Vector2 {
+  const largestComponent = Math.max(Math.abs(tip.x), Math.abs(tip.y));
+  return largestComponent > HALF ? tip.timesScalar(HALF / largestComponent) : tip;
+}
+
 const COLOR_BY_MODE = {
   [UpdateMode.POSITION]: LadyBugColors.positionVectorProperty,
   [UpdateMode.VELOCITY]: LadyBugColors.velocityVectorProperty,
@@ -119,6 +125,7 @@ export class RemoteControlPanel extends Panel {
 
     const padBackground = new Rectangle(-HALF, -HALF, AREA, AREA, {
       fill: LadyBugColors.remotePadFillProperty,
+      stroke: LadyBugColors.panelStrokeProperty,
       cornerRadius: PAD_CORNER_RADIUS,
     });
     const arrow = new ArrowNode(0, 0, 0, 0, {
@@ -127,13 +134,14 @@ export class RemoteControlPanel extends Panel {
       tailWidth: ARROW_TAIL_WIDTH,
       stroke: null,
     });
-    const knob = new Circle(KNOB_RADIUS, { cursor: "pointer", stroke: LadyBugColors.controlHandleStrokeProperty });
+    const knob = new Circle(KNOB_RADIUS, { stroke: LadyBugColors.controlHandleStrokeProperty });
     const padLayer = new Node({
       clipArea: Shape.bounds(new Bounds2(-HALF, -HALF, HALF, HALF)),
       children: [arrow, knob],
     });
     const pad = new Node({
       children: [padBackground, padLayer],
+      cursor: "pointer",
       tagName: "div",
       focusable: true,
       accessibleName: remote.titleStringProperty,
@@ -176,7 +184,7 @@ export class RemoteControlPanel extends Panel {
       } else {
         tip = ladybug.acceleration.timesScalar(AREA);
       }
-      setTip(new Vector2(clamp(tip.x, -HALF, HALF), clamp(tip.y, -HALF, HALF)));
+      setTip(limitToPad(tip));
     };
 
     // Arrow → model.
@@ -204,20 +212,23 @@ export class RemoteControlPanel extends Panel {
       }
     };
     const endRemoteDrag = (): void => {
-      if (selectedModeProperty.value === UpdateMode.POSITION) {
-        model.stopSampling();
-      }
+      model.stopSampling();
       isDragging = false;
+    };
+    const moveToPointer = (globalPoint: Vector2): void => {
+      const local = padLayer.globalToLocalPoint(globalPoint);
+      const tip = new Vector2(clamp(local.x, -HALF, HALF), clamp(local.y, -HALF, HALF));
+      setTip(tip);
+      apply(tip);
     };
     const remoteDragListener = new RichDragListener({
       dragListenerOptions: {
-        start: beginRemoteDrag,
-        drag: (event) => {
-          const local = padLayer.globalToLocalPoint(event.pointer.point);
-          const tip = new Vector2(clamp(local.x, -HALF, HALF), clamp(local.y, -HALF, HALF));
-          setTip(tip);
-          apply(tip);
+        // Pressing anywhere in the pad brings the knob there.
+        start: (event) => {
+          beginRemoteDrag();
+          moveToPointer(event.pointer.point);
         },
+        drag: (event) => moveToPointer(event.pointer.point),
         end: endRemoteDrag,
       },
       keyboardDragListenerOptions: {
@@ -235,9 +246,9 @@ export class RemoteControlPanel extends Panel {
         end: endRemoteDrag,
       },
     });
-    knob.addInputListener(remoteDragListener.dragListener);
-    // Keyboard hotkeys must be attached to the focusable pad, not the decorative knob.
-    pad.addInputListener(remoteDragListener.keyboardDragListener);
+    // On the pad rather than the knob: the whole pad is a pointer target, and keyboard
+    // hotkeys only work on a focusable Node.
+    pad.addInputListener(remoteDragListener);
 
     const applyArrowColor = (): void => {
       const color = COLOR_BY_MODE[selectedModeProperty.value];

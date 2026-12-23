@@ -52,7 +52,13 @@
         "controlArea": "Les commandes choisissent comment la coccinelle se déplace — déplacée à la main ou suivant un mouvement choisi, avec un petit, moyen ou grand cercle pour le mouvement circulaire — activent les vecteurs position, vitesse et accélération et la trace du trajet, et enregistrent ou rejouent le mouvement. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
         "interactionHint": "Déplacez la coccinelle ou choisissez un mouvement, puis observez ses vecteurs position, vitesse et accélération."
       },
-      "currentDetails": "La coccinelle est à la position {{x}}, {{y}} mètres, se déplaçant à {{speed}} mètres par seconde. La simulation est {{state}}.",
+      "currentDetails": "La coccinelle est à {{x}} centimètres {{horizontal}} et {{y}} centimètres {{vertical}} de la fleur, se déplaçant à {{speed}} centimètres par seconde avec une accélération de {{acceleration}} centimètres par seconde carrée. Mouvement sélectionné : {{motion}}. La simulation est {{state}}.",
+      "directions": {
+        "left": "à gauche",
+        "right": "à droite",
+        "above": "au-dessus",
+        "below": "au-dessous"
+      },
       "playingLabel": "en cours",
       "pausedLabel": "en pause",
       "controls": {
@@ -60,6 +66,7 @@
         "ladybugHelp": "Faites glisser la coccinelle pour la déplacer; l'enregistrement démarre automatiquement.",
         "remotePadHelp": "Faites glisser dans la zone pour régler la quantité sélectionnée. Utilisez les onglets Position, Vitesse et Accélération pour changer le mode de contrôle.",
         "seekBarName": "Position de lecture",
+        "seekBarValue": "{{time}} sur {{duration}} secondes",
         "recordMode": "Mode enregistrement ou lecture",
         "playPauseStart": "Lecture",
         "playPauseEnd": "Pause",

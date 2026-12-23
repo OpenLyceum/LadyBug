@@ -52,7 +52,13 @@
         "controlArea": "Los controles eligen cómo se mueve la mariquita — arrastrada a mano o siguiendo un movimiento elegido, con un círculo pequeño, mediano o grande para el movimiento circular — activan los vectores de posición, velocidad y aceleración y la traza de la trayectoria, y graban o reproducen el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
         "interactionHint": "Arrastra la mariquita o elige un movimiento, luego observa sus vectores de posición, velocidad y aceleración."
       },
-      "currentDetails": "La mariquita está en la posición {{x}}, {{y}} metros, moviéndose a {{speed}} metros por segundo. La simulación está {{state}}.",
+      "currentDetails": "La mariquita está {{x}} centímetros {{horizontal}} y {{y}} centímetros {{vertical}} de la flor, moviéndose a {{speed}} centímetros por segundo con una aceleración de {{acceleration}} centímetros por segundo al cuadrado. Movimiento seleccionado: {{motion}}. La simulación está {{state}}.",
+      "directions": {
+        "left": "a la izquierda",
+        "right": "a la derecha",
+        "above": "por encima",
+        "below": "por debajo"
+      },
       "playingLabel": "en marcha",
       "pausedLabel": "en pausa",
       "controls": {
@@ -60,6 +66,7 @@
         "ladybugHelp": "Arrastra la mariquita para moverla; la grabación comienza automáticamente.",
         "remotePadHelp": "Arrastra dentro del panel para ajustar la cantidad seleccionada. Usa las pestañas Posición, Velocidad y Aceleración para cambiar el modo de control.",
         "seekBarName": "Posición de reproducción",
+        "seekBarValue": "{{time}} de {{duration}} segundos",
         "recordMode": "Modo de grabación o reproducción",
         "playPauseStart": "Reproducir",
         "playPauseEnd": "Pausa",

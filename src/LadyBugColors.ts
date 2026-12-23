@@ -20,8 +20,7 @@ const ANTENNA_FILL_DARK = new Color(190, 190, 190); // antenna lines + tips
 const WING_SEAM_FILL_DARK = new Color(60, 60, 60); // centre-line on closed wings
 
 // ── Remote-control pad fills ──────────────────────────────────────────────────
-// White overlays at different opacities so the pad reads clearly on both themes.
-const REMOTE_PAD_FILL_DARK = "rgba(255, 255, 255, 0.5)"; // 50 % white on dark background
+const REMOTE_PAD_FILL_DARK = new Color(20, 20, 20); // near-black — keeps the bright vector colors above 3:1
 const REMOTE_PAD_FILL_LIGHT = "rgba(255, 255, 255, 0.65)"; // 65 % white on light background
 
 // Tab button base color for the mode-selector radio buttons.

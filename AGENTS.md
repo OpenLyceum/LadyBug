@@ -48,7 +48,7 @@ Physics for educators: `doc/model.md`. Architecture: `doc/implementation-notes.m
 
 Follows the shared [OpenLyceum accessibility convention](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
 `LadyBugScreenView` registers `LadyBugScreenSummaryContent` (live current-details: ladybug
-position, speed, play state) via the `screenSummaryContent` super-option, and orders the PDOM
+position, speed, acceleration, motion type, play state) via the `screenSummaryContent` super-option, and orders the PDOM
 through a wrapper `Node`. A11y strings live under the top-level `a11y` key in each locale JSON,
 via `StringManager.getLadyBugA11yStrings()` (nested under `a11y.ladyBug`).
 
@@ -73,7 +73,9 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 
 Actual specs:
 
-- `tests/lady-bug/model/SamplingMotionModel.test.ts`
+- `tests/lady-bug/model/LadyBugModel.test.ts`, `SamplingMotionModel.test.ts`
+- `tests/lady-bug/view/LadyBugScreenSummaryContent.test.ts`, `RemoteControlPanel.test.ts`, `SeekBar.test.ts`
+- `tests/browser/remote-control.spec.ts` (`npm run test:browser`)
 - `tests/memory-leak.test.ts`
 
 Run `npm test`. CI runs the suite when a `test` script is present.

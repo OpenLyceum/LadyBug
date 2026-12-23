@@ -6,6 +6,9 @@
  * current playback time.
  */
 
+import { DerivedProperty } from "scenerystack/axon";
+import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { DragListener, Node, Rectangle, RichDragListener } from "scenerystack/scenery";
 import { StringManager } from "../../i18n/StringManager.js";
 import LadyBugColors from "../../LadyBugColors.js";
@@ -34,10 +37,12 @@ const SEEK_KEY_SHIFT_DELTA = 2;
 
 export class SeekBar extends Node {
   public constructor(model: LadyBugModel, width: number) {
+    const a11y = StringManager.getInstance().getLadyBugA11yStrings();
     super({
       tagName: "div",
+      ariaRole: "slider",
       focusable: true,
-      accessibleName: StringManager.getInstance().getLadyBugA11yStrings().controls.seekBarNameStringProperty,
+      accessibleName: a11y.controls.seekBarNameStringProperty,
     });
 
     const track = new Rectangle(0, 0, width, BAR_HEIGHT, {
@@ -74,8 +79,12 @@ export class SeekBar extends Node {
       handle.centerY = BAR_HEIGHT / 2;
     };
 
-    const updateVisibility = (): void => {
-      handle.visible = scrubbable();
+    const updateEnabled = (): void => {
+      const isScrubbable = scrubbable();
+      handle.visible = isScrubbable;
+      // Stays focusable, as a disabled slider does, so that starting a recording from the
+      // keyboard does not drop the focus.
+      this.enabled = isScrubbable;
     };
 
     model.furthestRecordedTimeProperty.link(() => {
@@ -83,8 +92,22 @@ export class SeekBar extends Node {
       updateHandle();
     });
     model.timeProperty.link(updateHandle);
-    model.isPlayingProperty.link(updateVisibility);
-    model.recordingProperty.link(updateVisibility);
+    model.isPlayingProperty.link(updateEnabled);
+    model.recordingProperty.link(updateEnabled);
+
+    // Slider value for screen readers, rounded so it changes at most ten times a second.
+    const formattedTimeProperty = new DerivedProperty([model.timeProperty], (time) => toFixed(time, 1));
+    const formattedDurationProperty = new DerivedProperty([model.furthestRecordedTimeProperty], (time) =>
+      toFixed(time, 1),
+    );
+    this.setPDOMAttribute("aria-orientation", "horizontal");
+    this.setPDOMAttribute("aria-valuemin", "0");
+    formattedTimeProperty.link((time) => this.setPDOMAttribute("aria-valuenow", time));
+    formattedDurationProperty.link((duration) => this.setPDOMAttribute("aria-valuemax", duration));
+    new DerivedProperty(
+      [a11y.controls.seekBarValueStringProperty, formattedTimeProperty, formattedDurationProperty],
+      (template, time, duration) => StringUtils.fillIn(template, { time, duration }),
+    ).link((valueText) => this.setPDOMAttribute("aria-valuetext", valueText));
 
     const seekToLocalX = (localX: number): void => {
       if (!scrubbable()) {
