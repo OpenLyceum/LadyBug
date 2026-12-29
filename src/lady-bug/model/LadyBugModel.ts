@@ -103,7 +103,10 @@ export class LadyBugModel implements TModel, MoverContext {
         this.resetSamplingMotionModel();
       }
     });
-    this.motionTypeProperty.lazyLink((type) => this.mover.setMotionType(type));
+    this.motionTypeProperty.lazyLink((type) => {
+      this.mover.setMotionType(type);
+      this.recordNewMotion();
+    });
     // The preferences set the startup vectors, and changing one applies at once.
     // The model and the preferences both live as long as the sim.
     preferences.showPositionProperty.lazyLink((show) => {
@@ -121,8 +124,18 @@ export class LadyBugModel implements TModel, MoverContext {
       if (this.motionTypeProperty.value === MotionType.CIRCULAR) {
         this.clearSampleHistory();
         this.resetSamplingMotionModel();
+        this.recordNewMotion();
       }
     });
+  }
+
+  /**
+   * Playback only replays the recording, so a motion chosen there would have no effect.
+   * Choosing one means the student wants to see it: go back to recording, as dragging the
+   * ladybug does. While paused, the old recording stays until Play or Step.
+   */
+  private recordNewMotion(): void {
+    this.recordingProperty.value = true;
   }
 
   // ── Stepping ────────────────────────────────────────────────────────────────

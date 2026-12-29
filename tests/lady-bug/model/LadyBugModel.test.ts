@@ -280,6 +280,55 @@ describe("seeking", () => {
   });
 });
 
+describe("choosing a motion during playback", () => {
+  it("records the new motion on the next Play, keeping the old recording until then", () => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    model.play();
+    run(model, 610);
+    expect(model.recordingProperty.value).toBe(false);
+
+    model.motionTypeProperty.value = MotionType.ELLIPTICAL;
+    expect(model.recordingProperty.value).toBe(true);
+    expect(model.isPlayingProperty.value).toBe(false);
+    expect(model.furthestRecordedTimeProperty.value).toBe(model.maxRecordingTime);
+
+    model.play();
+    run(model, 20);
+    const { x, y } = model.ladybug.position;
+    expect(Math.hypot(x / LadyBugConstants.ELLIPSE_A, y / LadyBugConstants.ELLIPSE_B)).toBeCloseTo(1, 6);
+    expect(model.furthestRecordedTimeProperty.value).toBeCloseTo(20 / 30, 6);
+  });
+
+  it("branches off at the current time when playback is running", () => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    stepTimes(model, 60);
+    model.recordingProperty.value = false;
+    model.play();
+    run(model, 30);
+    model.motionTypeProperty.value = MotionType.CIRCULAR;
+    expect(model.recordingProperty.value).toBe(true);
+    expect(model.isPlayingProperty.value).toBe(true);
+    expect(model.timeProperty.value).toBeCloseTo(1, 6);
+    expect(model.furthestRecordedTimeProperty.value).toBeCloseTo(1, 6);
+  });
+
+  it("does the same for a new ring size, but only while Circular is selected", () => {
+    const model = createModel();
+    model.motionTypeProperty.value = MotionType.CIRCULAR;
+    stepTimes(model, 30);
+    model.recordingProperty.value = false;
+    model.circleSizeProperty.value = CircleSize.SMALL;
+    expect(model.recordingProperty.value).toBe(true);
+
+    model.motionTypeProperty.value = MotionType.LINEAR;
+    model.recordingProperty.value = false;
+    model.circleSizeProperty.value = CircleSize.LARGE;
+    expect(model.recordingProperty.value).toBe(false);
+  });
+});
+
 describe("Return Ladybug", () => {
   it("stops an accelerating ladybug at the origin", () => {
     const model = createModel();

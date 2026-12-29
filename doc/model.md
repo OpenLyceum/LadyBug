@@ -54,7 +54,8 @@ varies even though phase advances uniformly, and **a** = −(dφ/dt)²**r**.
 
 Motion is prescribed without a force or mass model. Only Linear reflects
 at the edges. The bug can leave the visible area in manual motion.
-Recording stops at 20 s and returns to the beginning. Playback uses the
+Recording stops at 20 s and returns to the beginning. Choosing a motion during
+playback switches back to Record, and Play then replaces the old recording. Playback uses the
 nearest saved state, so scrubbing between samples cannot reveal finer motion.
 
 ## References

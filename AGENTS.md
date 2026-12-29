@@ -60,6 +60,7 @@ None. This sim follows the template, the compliance audit and the skill probes w
 
 Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
 
+- **Choosing a motion during playback switches to Record** (decided 2026-12-28), and so does a new ring size while Circular is selected. Playback ignores the motion controls, so the alternative was to disable them there; switching matches what dragging the ladybug or the remote pad already does. The trade-off: the old recording is replaced from the current time on the next Play or Step (at once if playback is running). Until then, choosing Playback again keeps it.
 - **Domain clock:** recording/playback uses the model's own `recordingProperty` / `isPlayingProperty` / `timeProperty` instead of composing fleet-standard `TimeModel`.
 
 ## Testing
